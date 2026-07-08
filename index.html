@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ERISTELLE — Business Hub</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0d;
+    --bg-2:#111114;
+    --panel:#17171b;
+    --panel-2:#1e1e24;
+    --panel-3:#26262e;
+    --line:#2a2a32;
+    --silver:#c9cdd6;
+    --silver-bright:#f3f4f6;
+    --silver-dim:#8b8d96;
+    --gold:#c9a227;
+    --gold-bright:#e4c25e;
+    --amber:#f5a623;
+    --orange:#f2762e;
+    --blue:#3b82f6;
+    --green:#10b981;
+    --emerald:#059669;
+    --red:#ef4444;
+    --font-display:'Playfair Display',serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--silver-bright);font-family:var(--font-body);height:100%;overflow-x:hidden;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--panel-3);border-radius:4px;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  .chrome-text{
+    background:linear-gradient(180deg,#ffffff 0%,#cfd3da 45%,#9a9ea8 55%,#e8eaee 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .gold-text{background:linear-gradient(180deg,#f3d98a,#c9a227 60%,#8a6d16);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .logo-mark{font-family:var(--font-display);font-weight:700;letter-spacing:0.02em;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;}
+  .card-2{background:var(--panel-2);border:1px solid var(--line);border-radius:14px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid transparent;transition:all .15s ease;}
+  .btn-gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a1406;}
+  .btn-gold:active{transform:scale(0.97);}
+  .btn-ghost{background:var(--panel-2);border:1px solid var(--line);color:var(--silver-bright);}
+  .btn-ghost:active{transform:scale(0.97);}
+  .btn-danger{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35);}
+  .btn-sm{padding:6px 10px;font-size:12px;border-radius:8px;}
+  .input{width:100%;background:var(--bg-2);border:1px solid var(--line);color:var(--silver-bright);padding:10px 12px;border-radius:10px;font-size:14px;outline:none;transition:border-color .15s;}
+  .input:focus{border-color:var(--gold);}
+  label.field-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--silver-dim);margin-bottom:6px;font-weight:600;}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+  .badge-new{background:rgba(245,166,35,.15);color:var(--amber);}
+  .badge-preparing{background:rgba(242,118,46,.15);color:var(--orange);}
+  .badge-outfordelivery{background:rgba(59,130,246,.15);color:var(--blue);}
+  .badge-delivered{background:rgba(16,185,129,.15);color:var(--green);}
+  .badge-completed{background:rgba(5,150,105,.18);color:#34d399;}
+  .badge-failed{background:rgba(239,68,68,.15);color:#fca5a5;}
+  .badge-paid{background:rgba(16,185,129,.15);color:var(--green);}
+  .badge-pending{background:rgba(245,166,35,.15);color:var(--amber);}
+  .sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:var(--silver-dim);font-weight:600;font-size:14px;transition:all .15s;}
+  .sidebar-link:hover{background:var(--panel-2);color:var(--silver-bright);}
+  .sidebar-link.active{background:linear-gradient(135deg,rgba(201,162,39,.18),rgba(201,162,39,.05));color:var(--gold-bright);border:1px solid rgba(201,162,39,.3);}
+  .tab-link{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--silver-dim);font-size:10px;font-weight:600;padding:6px 0;flex:1;}
+  .tab-link.active{color:var(--gold-bright);}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(4,4,6,.72);backdrop-filter:blur(4px);z-index:60;display:flex;align-items:flex-end;justify-content:center;}
+  @media(min-width:768px){.modal-backdrop{align-items:center;}}
+  .modal-box{background:var(--panel);border:1px solid var(--line);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);}
+  @media(min-width:768px){.modal-box{border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);}}
+  .stat-card{background:linear-gradient(160deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;overflow:hidden;}
+  .stat-card:after{content:'';position:absolute;top:-40px;right:-40px;width:110px;height:110px;background:radial-gradient(circle,rgba(201,162,39,.12),transparent 70%);}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--panel-3);border:1px solid var(--gold);color:var(--silver-bright);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn .2s ease;}
+  @media(min-width:768px){.toast{bottom:24px;}}
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
+  .pin-dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--silver-dim);}
+  .pin-dot.filled{background:var(--gold);border-color:var(--gold);}
+  .keypad-btn{aspect-ratio:1;border-radius:16px;background:var(--panel-2);border:1px solid var(--line);color:var(--silver-bright);font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;}
+  .keypad-btn:active{background:var(--panel-3);transform:scale(0.95);}
+  .staff-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--panel-3),var(--panel-2));border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--gold-bright);}
+  .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{border-collapse:collapse;width:100%;}
+  th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--silver-dim);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:12px;border-bottom:1px solid var(--line);font-size:13.5px;white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .fade-in{animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .progress-track{height:8px;border-radius:999px;background:var(--panel-3);overflow:hidden;}
+  .progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));}
+  .empty-state{text-align:center;padding:40px 16px;color:var(--silver-dim);}
+  .role-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--panel-3);font-size:11px;font-weight:600;color:var(--silver);border:1px solid var(--line);}
+  .icon{width:19px;height:19px;flex-shrink:0;}
+  #app{display:none;}
+  @media(min-width:768px){
+    .desktop-grid{display:grid;grid-template-columns:248px 1fr;min-height:100vh;}
+  }
+  .mobile-hide{display:none;}
+  @media(min-width:768px){.mobile-hide{display:block;}}
+  .desktop-hide{display:block;}
+  @media(min-width:768px){.desktop-hide{display:none;}}
+  @media (orientation:landscape) and (max-width:900px){
+    .tab-bar{padding-bottom:2px;}
+    .tab-link span{display:none;}
+    .tab-link{flex-direction:row;gap:6px;}
+  }
+  .divider{height:1px;background:var(--line);}
+  .kbd-mono{font-family:var(--font-mono);}
+</style>
+</head>
+<body>
+
+<div id="login" class="fade-in" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative;">
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(201,162,39,.08),transparent 60%);pointer-events:none;"></div>
+  <div style="text-align:center;margin-bottom:36px;">
+    <div class="logo-mark chrome-text" style="font-size:56px;line-height:1;">ER</div>
+    <div style="letter-spacing:.35em;font-size:12px;color:var(--silver-dim);margin-top:10px;font-weight:600;">ERISTELLE</div>
+  </div>
+  <div id="loginCard" style="width:100%;max-width:380px;"></div>
+</div>
+
+<div id="app">
+  <div class="desktop-grid">
+    <!-- Sidebar (desktop) -->
+    <aside class="mobile-hide card-2" style="border-radius:0;border-right:1px solid var(--line);border-top:none;border-bottom:none;border-left:none;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 20px;">
+        <div class="logo-mark chrome-text" style="font-size:26px;">ER</div>
+        <div style="font-size:12px;letter-spacing:.2em;color:var(--silver-dim);font-weight:700;">ERISTELLE</div>
+      </div>
+      <nav id="sidebarNav" style="display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto;"></nav>
+      <div id="sidebarFooter" style="padding-top:14px;border-top:1px solid var(--line);margin-top:10px;"></div>
+    </aside>
+
+    <div style="min-width:0;">
+      <!-- Top bar -->
+      <header class="card-2" style="border-radius:0;border-top:none;border-left:none;border-right:none;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;backdrop-filter:blur(6px);">
+        <div style="display:flex;align-items:center;gap:10px;" class="desktop-hide">
+          <div class="logo-mark chrome-text" style="font-size:22px;">ER</div>
+        </div>
+        <h1 id="pageTitle" class="logo-mark" style="font-size:19px;margin:0;color:var(--silver-bright);"></h1>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button onclick="openNotifPanel()" style="position:relative;background:var(--panel-2);border:1px solid var(--line);width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            🔔<span id="notifDot" style="display:none;position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:999px;align-items:center;justify-content:center;"></span>
+          </button>
+          <div id="topUserChip" onclick="logout()" style="cursor:pointer;"></div>
+        </div>
+      </header>
+      <main id="pageContent" style="padding:16px;padding-bottom:90px;max-width:1400px;"></main>
+    </div>
+  </div>
+
+  <!-- Mobile bottom tab bar -->
+  <nav id="tabBar" class="tab-bar desktop-hide card-2" style="position:fixed;bottom:0;left:0;right:0;border-radius:0;border-bottom:none;border-left:none;border-right:none;display:flex;padding:8px 4px;z-index:40;"></nav>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ============================= ERISTELLE APP ============================= */
+const STORAGE_KEY = 'eristelle_core_v1';
+let state = null;
+let session = { staffId: null };
+let charts = {};
+let currentPage = 'dashboard';
+let editingOrderId = null;
+let editingProductId = null;
+let editingStaffId = null;
+let selectedCustomerId = null;
+
+const PAGES = [
+  {id:'dashboard', label:'Dashboard', icon:'🏠', roles:['Admin','Delivery','Stock Manager','Sales','Finance']},
+  {id:'orders', label:'Orders', icon:'🧾', roles:['Admin','Sales','Delivery']},
+  {id:'deliveries', label:'Deliveries', icon:'🛵', roles:['Admin','Delivery']},
+  {id:'inventory', label:'Inventory', icon:'📦', roles:['Admin','Stock Manager']},
+  {id:'products', label:'Products', icon:'🏷️', roles:['Admin','Stock Manager']},
+  {id:'finance', label:'Finance', icon:'💰', roles:['Admin','Finance']},
+  {id:'customers', label:'Customers', icon:'👤', roles:['Admin','Sales','Finance']},
+  {id:'staff', label:'Staff', icon:'🧑‍💼', roles:['Admin']},
+  {id:'reports', label:'Reports', icon:'📊', roles:['Admin','Finance']},
+];
+const ALL_ROLES = ['Admin','Sales','Delivery','Stock Manager','Finance'];
+const DELIVERY_STATUSES = ['New Order','Preparing','Out for Delivery','Delivered','Completed','Failed'];
+const STATUS_BADGE = {
+  'New Order':'badge-new','Preparing':'badge-preparing','Out for Delivery':'badge-outfordelivery',
+  'Delivered':'badge-delivered','Completed':'badge-completed','Failed':'badge-failed'
+};
+const STATUS_DOT = {'New Order':'🟡','Preparing':'🟠','Out for Delivery':'🔵','Delivered':'🟢','Completed':'✅','Failed':'🔴'};
+const PAYMENT_STATUSES = ['Cash Pending','Cash Paid','Paid Online','Bank Transfer Pending'];
+
+/* ---------- Utilities ---------- */
+function uid(prefix){ return prefix+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); }
+function mvr(n){ n = Number(n)||0; return 'MVR ' + n.toLocaleString('en-US',{maximumFractionDigits:0}); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(iso){ if(!iso) return '-'; const d = new Date(iso+'T00:00:00'); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'}); }
+function fmtDateShort(iso){ if(!iso) return '-'; const d = new Date(iso+'T00:00:00'); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); }
+function esc(s){ return (s===undefined||s===null)?'':String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){
+  const el = document.createElement('div');
+  el.className='toast'; el.textContent = msg;
+  document.getElementById('toastRoot').appendChild(el);
+  setTimeout(()=>el.remove(), 2400);
+}
+function currentStaff(){ return state.staff.find(s=>s.id===session.staffId); }
+function hasRole(role){ const s = currentStaff(); return s && s.roles.includes(role); }
+function canSee(pageId){
+  const s = currentStaff(); if(!s) return false;
+  const page = PAGES.find(p=>p.id===pageId); if(!page) return false;
+  return s.roles.some(r=>page.roles.includes(r));
+}
+
+/* ---------- Storage ---------- */
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if(res && res.value){ state = JSON.parse(res.value); return; }
+  }catch(e){ /* not found yet */ }
+  state = seedState();
+  await saveState();
+}
+let saveTimer = null;
+function saveState(){
+  return new Promise((resolve)=>{
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async ()=>{
+      try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), true); }
+      catch(e){ console.error('save failed', e); toast('⚠️ Could not save — check connection'); }
+      resolve();
+    }, 150);
+  });
+}
+async function forceReloadFromCloud(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if(res && res.value) state = JSON.parse(res.value);
+  }catch(e){}
+}
+
+/* ---------- Seed Data ---------- */
+function seedState(){
+  const staff = [
+    {id:'st_sabhan', name:'Sabhan', pin:'1234', roles:['Admin']},
+    {id:'st_ahmed', name:'Ahmed', pin:'1234', roles:['Delivery']},
+    {id:'st_ali', name:'Ali', pin:'1234', roles:['Stock Manager']},
+    {id:'st_yaish', name:'Yaish', pin:'1234', roles:['Sales']},
+  ];
+  const products = [
+    {id:'pr_veli', name:'Veli', category:'Men Collection',
+      models:[{model:'iPhone 17 Pro', costPrice:80, sellingPrice:200},{model:'iPhone 17 Pro Max', costPrice:90, sellingPrice:220}]},
+    {id:'pr_udhares', name:'Udhares', category:'Women Collection',
+      models:[{model:'iPhone 17 Pro', costPrice:75, sellingPrice:190},{model:'iPhone 17 Pro Max', costPrice:85, sellingPrice:210}]},
+  ];
+  const inventory = [
+    {id:'inv_1', productId:'pr_veli', model:'iPhone 17 Pro', total:50, sold:32},
+    {id:'inv_2', productId:'pr_veli', model:'iPhone 17 Pro Max', total:20, sold:8},
+    {id:'inv_3', productId:'pr_udhares', model:'iPhone 17 Pro', total:30, sold:15},
+    {id:'inv_4', productId:'pr_udhares', model:'iPhone 17 Pro Max', total:20, sold:12},
+  ];
+  const customers = [
+    {id:'cu_1', name:'Mohamed Yaish', phone:'7763397', address:'Hiya, Flat 13, Male'},
+    {id:'cu_2', name:'Salah', phone:'7712345', address:'Bisburu, Kuda Park'},
+    {id:'cu_3', name:'Ahmed Nizam', phone:'7799887', address:'Maafannu, Green Villa'},
+  ];
+  const today = todayISO();
+  const orders = [
+    {id:'or_1', orderNo:'ER00123', customerId:'cu_1', customerName:'Mohamed Yaish', phone:'7763397', address:'Hiya, Flat 13, Male',
+      productId:'pr_veli', productName:'Veli', model:'iPhone 17 Pro', price:200, paymentStatus:'Cash Pending',
+      deliveryStatus:'Out for Delivery', assignedTo:'st_ahmed', date:today, notes:''},
+    {id:'or_2', orderNo:'ER00124', customerId:'cu_2', customerName:'Salah', phone:'7712345', address:'Bisburu, Kuda Park',
+      productId:'pr_udhares', productName:'Udhares', model:'iPhone 17 Pro Max', price:210, paymentStatus:'Cash Paid',
+      deliveryStatus:'Completed', assignedTo:'st_ahmed', date:today, notes:''},
+    {id:'or_3', orderNo:'ER00125', customerId:'cu_3', customerName:'Ahmed Nizam', phone:'7799887', address:'Maafannu, Green Villa',
+      productId:'pr_veli', productName:'Veli', model:'iPhone 17 Pro', price:200, paymentStatus:'Cash Pending',
+      deliveryStatus:'New Order', assignedTo:'st_ahmed', date:today, notes:''},
+  ];
+  const expenses = [
+    {id:'ex_1', title:'Stock Purchase — Veli batch', amount:20000, category:'Stock Purchase', date:today},
+    {id:'ex_2', title:'Delivery fuel & courier', amount:1500, category:'Delivery', date:today},
+    {id:'ex_3', title:'Packaging materials', amount:500, category:'Other', date:today},
+  ];
+  const notifications = [
+    {id:'nt_1', type:'order', text:'New Order Received — ER00125 (Ahmed Nizam, Veli iPhone 17 Pro)', date:today, read:false},
+  ];
+  return { staff, products, inventory, customers, orders, expenses, notifications,
+    settings:{ nextOrderSeq:126 } };
+}
+
+/* ---------- Init ---------- */
+async function init(){
+  await loadState();
+  renderLogin();
+  setInterval(async ()=>{
+    if(!document.getElementById('app') || document.getElementById('app').style.display==='none') return;
+    if(document.getElementById('modalRoot').innerHTML.trim()!=='') return; // don't yank data while editing
+    await forceReloadFromCloud();
+    renderPage();
+  }, 20000);
+}
+
+/* ---------- Login ---------- */
+let pinBuffer = '';
+let loginStaffId = null;
+
+function renderLogin(){
+  const card = document.getElementById('loginCard');
+  if(!loginStaffId){
+    card.innerHTML = `
+      <div style="text-align:center;color:var(--silver-dim);font-size:13px;margin-bottom:18px;">Select your name to sign in</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        ${state.staff.map(s=>`
+          <button onclick="selectLoginStaff('${s.id}')" class="card" style="padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div class="staff-avatar">${esc(s.name[0])}</div>
+            <div style="font-weight:700;font-size:14px;">${esc(s.name)}</div>
+            <div style="font-size:10.5px;color:var(--silver-dim);">${s.roles.join(' · ')}</div>
+          </button>
+        `).join('')}
+      </div>
+      <p style="text-align:center;color:var(--silver-dim);font-size:11.5px;margin-top:20px;">New team member? Ask an Admin to add you in the Staff page.</p>
+    `;
+  } else {
+    const s = state.staff.find(x=>x.id===loginStaffId);
+    pinBuffer='';
+    card.innerHTML = `
+      <div style="text-align:center;">
+        <button onclick="loginStaffId=null;renderLogin();" style="background:none;border:none;color:var(--silver-dim);font-size:13px;margin-bottom:14px;">&larr; back</button>
+        <div class="staff-avatar" style="margin:0 auto 12px;">${esc(s.name[0])}</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:4px;">${esc(s.name)}</div>
+        <div style="font-size:12px;color:var(--silver-dim);margin-bottom:18px;">Enter your 4-digit PIN</div>
+        <div id="pinDots" style="display:flex;justify-content:center;gap:12px;margin-bottom:24px;">
+          ${[0,1,2,3].map(()=>`<div class="pin-dot"></div>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:260px;margin:0 auto;">
+          ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="keypad-btn" onclick="pinPress('${n}')">${n}</button>`).join('')}
+          <div></div>
+          <button class="keypad-btn" onclick="pinPress('0')">0</button>
+          <button class="keypad-btn" onclick="pinBackspace()">⌫</button>
+        </div>
+        <div id="pinError" style="color:#fca5a5;font-size:12px;margin-top:14px;height:16px;"></div>
+      </div>
+    `;
+  }
+}
+function selectLoginStaff(id){ loginStaffId = id; renderLogin(); }
+function pinPress(n){
+  if(pinBuffer.length>=4) return;
+  pinBuffer += n;
+  updatePinDots();
+  if(pinBuffer.length===4) setTimeout(tryLogin, 120);
+}
+function pinBackspace(){ pinBuffer = pinBuffer.slice(0,-1); updatePinDots(); }
+function updatePinDots(){
+  document.querySelectorAll('.pin-dot').forEach((d,i)=> d.classList.toggle('filled', i<pinBuffer.length));
+}
+function tryLogin(){
+  const s = state.staff.find(x=>x.id===loginStaffId);
+  if(s.pin === pinBuffer){
+    session.staffId = s.id;
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').style.display='block';
+    currentPage = canSee('dashboard') ? 'dashboard' : (PAGES.find(p=>canSee(p.id))||{id:'dashboard'}).id;
+    renderShellChrome();
+    renderPage();
+  } else {
+    document.getElementById('pinError').textContent = 'Incorrect PIN — try again';
+    pinBuffer='';
+    updatePinDots();
+  }
+}
+function logout(){
+  if(!confirm('Sign out of ERISTELLE?')) return;
+  session.staffId = null; loginStaffId = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+  renderLogin();
+}
+
+/* ---------- Shell (nav) ---------- */
+function renderShellChrome(){
+  const nav = document.getElementById('sidebarNav');
+  nav.innerHTML = PAGES.filter(p=>canSee(p.id)).map(p=>`
+    <a href="#" onclick="goPage('${p.id}');return false;" class="sidebar-link ${currentPage===p.id?'active':''}" data-page="${p.id}">
+      <span>${p.icon}</span><span>${p.label}</span>
+    </a>
+  `).join('');
+  const tabs = ['dashboard','orders','deliveries','inventory','finance'].filter(id=>canSee(id));
+  const tabBar = document.getElementById('tabBar');
+  tabBar.innerHTML = PAGES.filter(p=>tabs.includes(p.id)).slice(0,5).map(p=>`
+    <a href="#" onclick="goPage('${p.id}');return false;" class="tab-link ${currentPage===p.id?'active':''}" data-page="${p.id}">
+      <span style="font-size:19px;">${p.icon}</span><span>${p.label}</span>
+    </a>
+  `).join('') + (PAGES.filter(p=>canSee(p.id) && !tabs.includes(p.id)).length ? `
+    <a href="#" onclick="goPage('more');return false;" class="tab-link ${currentPage==='more'?'active':''}"><span style="font-size:19px;">⋯</span><span>More</span></a>
+  ` : '');
+
+  const s = currentStaff();
+  document.getElementById('topUserChip').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);padding:6px 12px 6px 6px;border-radius:999px;">
+      <div class="staff-avatar" style="width:28px;height:28px;font-size:12px;">${esc(s.name[0])}</div>
+      <span style="font-size:13px;font-weight:600;" class="mobile-hide">${esc(s.name)}</span>
+    </div>`;
+  document.getElementById('sidebarFooter').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px;">
+      <div class="staff-avatar">${esc(s.name[0])}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:13.5px;">${esc(s.name)}</div>
+        <div style="font-size:11px;color:var(--silver-dim);">${s.roles.join(', ')}</div>
+      </div>
+    </div>
+    <button onclick="logout()" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;">Sign out</button>
+  `;
+}
+function goPage(id){
+  if(id==='more'){ renderMoreSheet(); return; }
+  currentPage = id;
+  document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active', el.dataset.page===id));
+  renderPage();
+}
+function renderMoreSheet(){
+  const other = PAGES.filter(p=>canSee(p.id) && !['dashboard','orders','deliveries','inventory','finance'].includes(p.id));
+  openModal(`
+    <div style="padding:22px;">
+      <h3 class="logo-mark" style="margin:0 0 16px;font-size:18px;">More</h3>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${other.map(p=>`<a href="#" onclick="closeModal();goPage('${p.id}');return false;" class="sidebar-link">${p.icon} ${p.label}</a>`).join('')}
+      </div>
+    </div>
+  `);
+}
+
+function renderPage(){
+  renderShellChrome();
+  const titleMap = Object.fromEntries(PAGES.map(p=>[p.id,p.label]));
+  document.getElementById('pageTitle').textContent = titleMap[currentPage] || 'ERISTELLE';
+  const el = document.getElementById('pageContent');
+  el.classList.remove('fade-in'); void el.offsetWidth; el.classList.add('fade-in');
+  switch(currentPage){
+    case 'dashboard': el.innerHTML = renderDashboard(); mountDashboardCharts(); break;
+    case 'orders': el.innerHTML = renderOrders(); break;
+    case 'deliveries': el.innerHTML = renderDeliveries(); break;
+    case 'inventory': el.innerHTML = renderInventory(); break;
+    case 'products': el.innerHTML = renderProducts(); break;
+    case 'finance': el.innerHTML = renderFinance(); break;
+    case 'customers': el.innerHTML = renderCustomers(); break;
+    case 'staff': el.innerHTML = renderStaff(); break;
+    case 'reports': el.innerHTML = renderReports(); break;
+    default: el.innerHTML = '';
+  }
+  updateNotifDot();
+}
+
+/* ---------- Modal helpers ---------- */
+function openModal(html){
+  document.getElementById('modalRoot').innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box fade-in">${html}</div>
+    </div>`;
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+/* ============================= DASHBOARD ============================= */
+function computeStats(){
+  const today = todayISO();
+  const totalOrders = state.orders.length;
+  const pendingDeliveries = state.orders.filter(o=>!['Delivered','Completed','Failed'].includes(o.deliveryStatus)).length;
+  const todayRevenue = state.orders.filter(o=>o.date===today && (o.paymentStatus==='Cash Paid'||o.paymentStatus==='Paid Online')).reduce((a,o)=>a+Number(o.price),0);
+  const pendingPayments = state.orders.filter(o=>o.paymentStatus.includes('Pending')).reduce((a,o)=>a+Number(o.price),0);
+  const stockValue = state.inventory.reduce((a,inv)=>{
+    const p = state.products.find(x=>x.id===inv.productId);
+    const m = p ? p.models.find(mm=>mm.model===inv.model) : null;
+    const remaining = inv.total-inv.sold;
+    return a + (m? remaining*m.sellingPrice : 0);
+  },0);
+  const productCounts = {};
+  state.orders.forEach(o=>{ const key = o.productName+' '+o.model; productCounts[key]=(productCounts[key]||0)+1; });
+  let best = '—', bestCount=0;
+  Object.entries(productCounts).forEach(([k,v])=>{ if(v>bestCount){best=k;bestCount=v;} });
+  return {totalOrders,pendingDeliveries,todayRevenue,pendingPayments,stockValue,best};
+}
+function renderDashboard(){
+  const st = computeStats();
+  const s = currentStaff();
+  return `
+    <div style="margin-bottom:18px;">
+      <div style="font-size:13px;color:var(--silver-dim);">Welcome back,</div>
+      <div class="logo-mark chrome-text" style="font-size:26px;">${esc(s.name)}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;" id="statGrid">
+      ${statCard('Total Orders', st.totalOrders, '🧾')}
+      ${statCard('Pending Deliveries', st.pendingDeliveries, '🛵')}
+      ${statCard("Today's Revenue", mvr(st.todayRevenue), '💵')}
+      ${statCard('Pending Payments', mvr(st.pendingPayments), '📱')}
+      ${statCard('Total Stock Value', mvr(st.stockValue), '📦')}
+      ${statCard('Best Seller', st.best, '⭐', true)}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr;gap:14px;" id="chartGrid">
+      <div class="card" style="padding:16px;"><div style="font-weight:700;margin-bottom:10px;font-size:14px;">Sales This Week</div><div style="height:200px;"><canvas id="chartWeekSales"></canvas></div></div>
+      <div class="card" style="padding:16px;"><div style="font-weight:700;margin-bottom:10px;font-size:14px;">Monthly Revenue</div><div style="height:200px;"><canvas id="chartMonthRevenue"></canvas></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="card" style="padding:16px;"><div style="font-weight:700;margin-bottom:10px;font-size:13px;">Most Sold Designs</div><div style="height:180px;"><canvas id="chartTopDesigns"></canvas></div></div>
+        <div class="card" style="padding:16px;"><div style="font-weight:700;margin-bottom:10px;font-size:13px;">Delivery Completion</div><div style="height:180px;"><canvas id="chartDelivery"></canvas></div></div>
+      </div>
+    </div>
+    <style>@media(min-width:768px){#statGrid{grid-template-columns:repeat(3,1fr) !important;}#chartGrid{grid-template-columns:1fr 1fr !important;}}</style>
+  `;
+}
+function statCard(label,value,icon,small){
+  return `<div class="stat-card">
+    <div style="font-size:20px;margin-bottom:8px;">${icon}</div>
+    <div style="font-size:${small?'15px':'20px'};font-weight:800;font-family:var(--font-mono);color:var(--silver-bright);line-height:1.2;">${value}</div>
+    <div style="font-size:11.5px;color:var(--silver-dim);margin-top:4px;">${label}</div>
+  </div>`;
+}
+function destroyCharts(){ Object.values(charts).forEach(c=>c && c.destroy()); charts={}; }
+function chartDefaults(){
+  Chart.defaults.color = '#8b8d96';
+  Chart.defaults.font.family = "'Inter',sans-serif";
+  Chart.defaults.borderColor = '#2a2a32';
+}
+function mountDashboardCharts(){
+  destroyCharts();
+  chartDefaults();
+  // Sales this week
+  const days = [...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-(6-i)); return d.toISOString().slice(0,10); });
+  const dayLabels = days.map(d=> new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short'}));
+  const dayTotals = days.map(d=> state.orders.filter(o=>o.date===d).reduce((a,o)=>a+Number(o.price),0));
+  charts.week = new Chart(document.getElementById('chartWeekSales'), {
+    type:'bar', data:{labels:dayLabels, datasets:[{data:dayTotals, backgroundColor:'#c9a227', borderRadius:6, maxBarThickness:28}]},
+    options:{plugins:{legend:{display:false}}, scales:{y:{grid:{color:'#2a2a32'}},x:{grid:{display:false}}}, responsive:true, maintainAspectRatio:false}
+  });
+  // Monthly revenue (last 6 months)
+  const months = [...Array(6)].map((_,i)=>{ const d=new Date(); d.setMonth(d.getMonth()-(5-i)); return {y:d.getFullYear(), m:d.getMonth(), label:d.toLocaleDateString('en-GB',{month:'short'})}; });
+  const monthTotals = months.map(mo=> state.orders.filter(o=>{ const d=new Date(o.date+'T00:00:00'); return d.getFullYear()===mo.y && d.getMonth()===mo.m; }).reduce((a,o)=>a+Number(o.price),0));
+  charts.month = new Chart(document.getElementById('chartMonthRevenue'), {
+    type:'line', data:{labels:months.map(m=>m.label), datasets:[{data:monthTotals, borderColor:'#e4c25e', backgroundColor:'rgba(201,162,39,.15)', fill:true, tension:.35, pointBackgroundColor:'#e4c25e'}]},
+    options:{plugins:{legend:{display:false}}, scales:{y:{grid:{color:'#2a2a32'}},x:{grid:{display:false}}}, responsive:true, maintainAspectRatio:false}
+  });
+  // Most sold designs
+  const counts = {};
+  state.orders.forEach(o=> counts[o.productName]=(counts[o.productName]||0)+1);
+  charts.top = new Chart(document.getElementById('chartTopDesigns'), {
+    type:'doughnut', data:{labels:Object.keys(counts), datasets:[{data:Object.values(counts), backgroundColor:['#c9a227','#8b8d96','#3b82f6','#10b981','#ef4444'], borderColor:'#17171b', borderWidth:2}]},
+    options:{plugins:{legend:{position:'bottom', labels:{boxWidth:10,font:{size:10}}}}, responsive:true, maintainAspectRatio:false}
+  });
+  // Delivery completion
+  const completed = state.orders.filter(o=>o.deliveryStatus==='Completed'||o.deliveryStatus==='Delivered').length;
+  const other = state.orders.length - completed;
+  charts.delivery = new Chart(document.getElementById('chartDelivery'), {
+    type:'doughnut', data:{labels:['Completed','In Progress'], datasets:[{data:[completed, other], backgroundColor:['#10b981','#2a2a32'], borderColor:'#17171b', borderWidth:2}]},
+    options:{plugins:{legend:{position:'bottom', labels:{boxWidth:10,font:{size:10}}}}, responsive:true, maintainAspectRatio:false}
+  });
+}
+
+/* ============================= ORDERS ============================= */
+function renderOrders(){
+  const orders = [...state.orders].sort((a,b)=> b.date.localeCompare(a.date) || b.orderNo.localeCompare(a.orderNo));
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:13px;color:var(--silver-dim);">${orders.length} total orders</div>
+      ${hasRole('Admin')||hasRole('Sales') ? `<button class="btn btn-gold" onclick="openOrderModal()">+ New Order</button>` : ''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${orders.length===0 ? emptyState('🧾','No orders yet','Create your first order to see it here.') : orders.map(o=>orderCard(o)).join('')}
+    </div>
+  `;
+}
+function orderCard(o){
+  const staffName = (state.staff.find(s=>s.id===o.assignedTo)||{}).name || 'Unassigned';
+  const canEdit = hasRole('Admin')||hasRole('Sales');
+  return `
+  <div class="card" style="padding:14px 16px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div class="kbd-mono" style="font-size:12px;color:var(--gold-bright);font-weight:700;">#${esc(o.orderNo)}</div>
+        <div style="font-weight:700;font-size:15px;margin-top:2px;">${esc(o.customerName)}</div>
+        <div style="font-size:12px;color:var(--silver-dim);">${esc(o.phone)}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="badge ${STATUS_BADGE[o.deliveryStatus]}">${STATUS_DOT[o.deliveryStatus]} ${o.deliveryStatus}</div>
+        <div style="margin-top:6px;"><span class="badge ${o.paymentStatus.includes('Pending')?'badge-pending':'badge-paid'}">${esc(o.paymentStatus)}</span></div>
+      </div>
+    </div>
+    <div class="divider" style="margin:12px 0;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12.5px;">
+      <div><div style="color:var(--silver-dim);font-size:10.5px;">Product</div><div style="font-weight:600;">${esc(o.productName)}</div></div>
+      <div><div style="color:var(--silver-dim);font-size:10.5px;">Model</div><div style="font-weight:600;">${esc(o.model)}</div></div>
+      <div><div style="color:var(--silver-dim);font-size:10.5px;">Price</div><div style="font-weight:700;color:var(--gold-bright);">${mvr(o.price)}</div></div>
+      <div><div style="color:var(--silver-dim);font-size:10.5px;">Assigned</div><div style="font-weight:600;">${esc(staffName)}</div></div>
+      <div><div style="color:var(--silver-dim);font-size:10.5px;">Date</div><div style="font-weight:600;">${fmtDateShort(o.date)}</div></div>
+    </div>
+    ${canEdit ? `
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn btn-ghost btn-sm" onclick="openOrderModal('${o.id}')">Edit</button>
+      <button class="btn btn-ghost btn-sm" onclick="openStatusModal('${o.id}')">Change Status</button>
+    </div>` : `
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn btn-ghost btn-sm" onclick="openStatusModal('${o.id}')">Update Status</button>
+    </div>`}
+  </div>`;
+}
+function emptyState(icon,title,sub){
+  return `<div class="empty-state"><div style="font-size:34px;">${icon}</div><div style="font-weight:700;color:var(--silver-bright);margin-top:8px;">${title}</div><div style="font-size:13px;margin-top:4px;">${sub}</div></div>`;
+}
+
+function nextOrderNo(){
+  const seq = state.settings.nextOrderSeq;
+  return 'ER' + String(seq).padStart(5,'0');
+}
+function openOrderModal(orderId){
+  editingOrderId = orderId || null;
+  const o = orderId ? state.orders.find(x=>x.id===orderId) : null;
+  const deliveryStaff = state.staff.filter(s=>s.roles.includes('Delivery')||s.roles.includes('Admin'));
+  openModal(`
+    <div style="padding:20px;">
+      <h3 class="logo-mark" style="margin:0 0 4px;font-size:19px;">${o?('Edit Order #'+esc(o.orderNo)):'New Order'}</h3>
+      <div style="font-size:12px;color:var(--silver-dim);margin-bottom:18px;">${o?'Update order details':'Order number: '+nextOrderNo()}</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div><label class="field-label">Customer Name</label><input class="input" id="f_customerName" value="${esc(o?.customerName||'')}" placeholder="e.g. Mohamed Yaish"></div>
+        <div><label class="field-label">Phone</label><input class="input" id="f_phone" value="${esc(o?.phone||'')}" placeholder="7XXXXXX"></div>
+        <div><label class="field-label">Delivery Address</label><input class="input" id="f_address" value="${esc(o?.address||'')}" placeholder="e.g. Hiya, Flat 13"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label class="field-label">Product</label><select class="input" id="f_product" onchange="onOrderProductChange()">
+            ${state.products.map(p=>`<option value="${p.id}" ${o?.productId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+          </select></div>
+          <div><label class="field-label">Model</label><select class="input" id="f_model"></select></div>
+        </div>
+        <div><label class="field-label">Price (MVR)</label><input class="input" id="f_price" type="number" value="${o?.price||''}" placeholder="Auto-filled from product"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label class="field-label">Payment Status</label><select class="input" id="f_payment">
+            ${PAYMENT_STATUSES.map(p=>`<option ${o?.paymentStatus===p?'selected':''}>${p}</option>`).join('')}
+          </select></div>
+          <div><label class="field-label">Assign Delivery</label><select class="input" id="f_assigned">
+            ${deliveryStaff.map(s=>`<option value="${s.id}" ${o?.assignedTo===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+          </select></div>
+        </div>
+        <div><label class="field-label">Notes (optional)</label><textarea class="input" id="f_notes" rows="2" placeholder="e.g. gift wrap requested">${esc(o?.notes||'')}</textarea></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-gold" style="flex:1;" onclick="saveOrder()">${o?'Save Changes':'Create Order'}</button>
+        ${o && hasRole('Admin') ? `<button class="btn btn-danger" onclick="deleteOrder('${o.id}')">🗑</button>` : ''}
+      </div>
+    </div>
+  `);
+  onOrderProductChange(o?.model, o?.price);
+}
+function onOrderProductChange(presetModel, presetPrice){
+  const pid = document.getElementById('f_product').value;
+  const p = state.products.find(x=>x.id===pid);
+  const modelSel = document.getElementById('f_model');
+  modelSel.innerHTML = p.models.map(m=>`<option value="${esc(m.model)}" data-price="${m.sellingPrice}" ${presetModel===m.model?'selected':''}>${esc(m.model)}</option>`).join('');
+  if(!presetPrice){
+    const m = p.models[0];
+    document.getElementById('f_price').value = m.sellingPrice;
+  }
+  modelSel.onchange = ()=>{
+    const opt = modelSel.selectedOptions[0];
+    document.getElementById('f_price').value = opt.dataset.price;
+  };
+}
+async function saveOrder(){
+  const customerName = document.getElementById('f_customerName').value.trim();
+  const phone = document.getElementById('f_phone').value.trim();
+  const address = document.getElementById('f_address').value.trim();
+  const productId = document.getElementById('f_product').value;
+  const model = document.getElementById('f_model').value;
+  const price = Number(document.getElementById('f_price').value)||0;
+  const paymentStatus = document.getElementById('f_payment').value;
+  const assignedTo = document.getElementById('f_assigned').value;
+  const notes = document.getElementById('f_notes').value.trim();
+  if(!customerName || !phone){ toast('⚠️ Name and phone are required'); return; }
+  const product = state.products.find(p=>p.id===productId);
+
+  // link/create customer
+  let customer = state.customers.find(c=>c.phone===phone);
+  if(!customer){ customer = {id:uid('cu'), name:customerName, phone, address}; state.customers.push(customer); }
+  else { customer.name = customerName; customer.address = address || customer.address; }
+
+  if(editingOrderId){
+    const o = state.orders.find(x=>x.id===editingOrderId);
+    o.customerId = customer.id; o.customerName=customerName; o.phone=phone; o.address=address;
+    o.productId=productId; o.productName=product.name; o.model=model; o.price=price;
+    o.paymentStatus=paymentStatus; o.assignedTo=assignedTo; o.notes=notes;
+    toast('✅ Order updated');
+  } else {
+    const orderNo = nextOrderNo();
+    state.settings.nextOrderSeq++;
+    const order = {id:uid('or'), orderNo, customerId:customer.id, customerName, phone, address,
+      productId, productName:product.name, model, price, paymentStatus, deliveryStatus:'New Order',
+      assignedTo, date:todayISO(), notes};
+    state.orders.push(order);
+    adjustInventory(productId, model, 1);
+    addNotification('order', `New Order Received — ${orderNo} (${customerName}, ${product.name} ${model})`);
+    toast('✅ Order #'+orderNo+' created');
+  }
+  await saveState();
+  closeModal();
+  renderPage();
+}
+function adjustInventory(productId, model, delta){
+  let inv = state.inventory.find(i=>i.productId===productId && i.model===model);
+  if(!inv){ inv = {id:uid('inv'), productId, model, total:0, sold:0}; state.inventory.push(inv); }
+  inv.sold += delta;
+  if(inv.sold<0) inv.sold=0;
+  const remaining = inv.total - inv.sold;
+  if(remaining<=3 && remaining>=0){
+    const p = state.products.find(x=>x.id===productId);
+    addNotification('stock', `Stock Alert — ${p?p.name:''} ${model}: only ${remaining} left`);
+  }
+}
+async function deleteOrder(id){
+  if(!confirm('Delete this order permanently?')) return;
+  state.orders = state.orders.filter(o=>o.id!==id);
+  await saveState(); closeModal(); renderPage();
+}
+function openStatusModal(orderId){
+  const o = state.orders.find(x=>x.id===orderId);
+  openModal(`
+    <div style="padding:20px;">
+      <h3 class="logo-mark" style="margin:0 0 4px;font-size:18px;">Order #${esc(o.orderNo)}</h3>
+      <div style="font-size:12px;color:var(--silver-dim);margin-bottom:16px;">Update delivery status</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${DELIVERY_STATUSES.map(s=>`
+          <button class="btn ${o.deliveryStatus===s?'btn-gold':'btn-ghost'}" style="justify-content:flex-start;" onclick="setOrderStatus('${o.id}','${s}')">${STATUS_DOT[s]} ${s}</button>
+        `).join('')}
+      </div>
+      <div class="divider" style="margin:16px 0;"></div>
+      <div><label class="field-label">Payment Status</label>
+        <select class="input" id="f_paymentQuick" onchange="setOrderPayment('${o.id}', this.value)">
+          ${PAYMENT_STATUSES.map(p=>`<option ${o.paymentStatus===p?'selected':''}>${p}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:18px;" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+async function setOrderStatus(orderId, status){
+  const o = state.orders.find(x=>x.id===orderId);
+  o.deliveryStatus = status;
+  await saveState();
+  closeModal(); renderPage();
+  toast(`${STATUS_DOT[status]} Marked as ${status}`);
+}
+async function setOrderPayment(orderId, status){
+  const o = state.orders.find(x=>x.id===orderId);
+  o.paymentStatus = status;
+  await saveState();
+  toast('💵 Payment status updated');
+}
+
+/* ============================= DELIVERIES ============================= */
+function renderDeliveries(){
+  const today = todayISO();
+  const todays = state.orders.filter(o=>o.date===today);
+  const history = [...state.orders].filter(o=>o.date!==today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+  const failed = state.orders.filter(o=>o.deliveryStatus==='Failed');
+  const cashCollected = state.orders.filter(o=>o.paymentStatus==='Cash Paid' && o.date===today).reduce((a,o)=>a+Number(o.price),0);
+  return `
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;" id="delStatGrid">
+      ${statCard("Today's Deliveries", todays.length, '🛵')}
+      ${statCard('Cash Collected Today', mvr(cashCollected), '💵')}
+      ${statCard('Failed Deliveries', failed.length, '⚠️')}
+      ${statCard('Completion Rate', deliveryCompletionRate()+'%', '✅')}
+    </div>
+    <style>@media(min-width:768px){#delStatGrid{grid-template-columns:repeat(4,1fr) !important;}}</style>
+
+    <h3 class="logo-mark" style="font-size:16px;margin:20px 0 10px;">Today's Deliveries</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${todays.length===0 ? emptyState('🛵','No deliveries today','Orders placed today will appear here.') : todays.map((o,i)=>deliveryCard(o,i+1)).join('')}
+    </div>
+
+    ${failed.length ? `
+    <h3 class="logo-mark" style="font-size:16px;margin:24px 0 10px;color:#fca5a5;">Failed Deliveries</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${failed.map((o,i)=>deliveryCard(o,i+1)).join('')}
+    </div>` : ''}
+
+    <h3 class="logo-mark" style="font-size:16px;margin:24px 0 10px;">Delivery History</h3>
+    <div class="card scroll-x">
+      <table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Address</th><th>Assigned</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          ${history.length===0? `<tr><td colspan="6" style="text-align:center;color:var(--silver-dim);">No past deliveries yet</td></tr>` :
+          history.map(o=>`<tr>
+            <td class="kbd-mono" style="color:var(--gold-bright);">#${esc(o.orderNo)}</td>
+            <td>${esc(o.customerName)}</td>
+            <td>${esc(o.address||'-')}</td>
+            <td>${esc((state.staff.find(s=>s.id===o.assignedTo)||{}).name||'-')}</td>
+            <td><span class="badge ${STATUS_BADGE[o.deliveryStatus]}">${STATUS_DOT[o.deliveryStatus]} ${o.deliveryStatus}</span></td>
+            <td>${fmtDateShort(o.date)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function deliveryCompletionRate(){
+  if(state.orders.length===0) return 0;
+  const completed = state.orders.filter(o=>o.deliveryStatus==='Completed'||o.deliveryStatus==='Delivered').length;
+  return Math.round((completed/state.orders.length)*100);
+}
+function deliveryCard(o, idx){
+  const staffName = (state.staff.find(s=>s.id===o.assignedTo)||{}).name || 'Unassigned';
+  return `
+  <div class="card" style="padding:14px 16px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div class="kbd-mono" style="font-size:11px;color:var(--silver-dim);">#${String(idx).padStart(3,'0')} · ${esc(o.orderNo)}</div>
+        <div style="font-weight:700;font-size:15px;margin-top:2px;">${esc(o.customerName)}</div>
+        <div style="font-size:12.5px;color:var(--silver-dim);margin-top:2px;">📍 ${esc(o.address||'No address')}</div>
+        <div style="font-size:12px;color:var(--silver-dim);margin-top:2px;">Assigned: <b style="color:var(--silver-bright);">${esc(staffName)}</b></div>
+      </div>
+      <span class="badge ${STATUS_BADGE[o.deliveryStatus]}">${STATUS_DOT[o.deliveryStatus]} ${o.deliveryStatus}</span>
+    </div>
+    ${(hasRole('Admin')||hasRole('Delivery')) ? `
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      ${DELIVERY_STATUSES.map(s=>`<button class="btn btn-sm ${o.deliveryStatus===s?'btn-gold':'btn-ghost'}" onclick="setOrderStatus('${o.id}','${s}')">${STATUS_DOT[s]} ${s}</button>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;align-items:center;">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--silver-dim);">
+        <input type="checkbox" ${o.paymentStatus==='Cash Paid'?'checked':''} onchange="setOrderPayment('${o.id}', this.checked?'Cash Paid':'Cash Pending')"> Cash collected
+      </label>
+    </div>` : ''}
+  </div>`;
+}
+
+/* ============================= INVENTORY ============================= */
+function renderInventory(){
+  const grouped = {};
+  state.inventory.forEach(inv=>{
+    const p = state.products.find(x=>x.id===inv.productId);
+    const key = p ? p.id : 'unknown';
+    if(!grouped[key]) grouped[key] = {product:p, items:[]};
+    grouped[key].items.push(inv);
+  });
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-size:13px;color:var(--silver-dim);">Stock across all products</div>
+      ${(hasRole('Admin')||hasRole('Stock Manager')) ? `<button class="btn btn-gold" onclick="openStockModal()">+ Add / Restock</button>` : ''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      ${Object.values(grouped).map(g=>`
+        <div class="card" style="padding:16px;">
+          <div style="font-weight:700;font-size:15px;margin-bottom:2px;">${esc(g.product?.name||'Unknown')} <span style="color:var(--silver-dim);font-weight:400;font-size:12px;">— ${esc(g.product?.category||'')}</span></div>
+          <div class="divider" style="margin:10px 0;"></div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${g.items.map(inv=>{
+              const remaining = inv.total-inv.sold;
+              const pct = inv.total ? Math.round((inv.sold/inv.total)*100) : 0;
+              const low = remaining<=3;
+              return `
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                  <span style="font-weight:600;">${esc(inv.model)}</span>
+                  <span style="color:${low?'#fca5a5':'var(--silver-dim)'};font-weight:700;">${remaining} remaining ${low?'⚠️':''}</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--silver-dim);margin-top:4px;">
+                  <span>Total: ${inv.total}</span><span>Sold: ${inv.sold}</span>
+                  ${(hasRole('Admin')||hasRole('Stock Manager')) ? `<a href="#" onclick="openStockModal('${inv.id}');return false;" style="color:var(--gold-bright);font-weight:600;">Edit</a>`:''}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+function openStockModal(invId){
+  const inv = invId ? state.inventory.find(x=>x.id===invId) : null;
+  openModal(`
+    <div style="padding:20px;">
+      <h3 class="logo-mark" style="margin:0 0 16px;font-size:18px;">${inv?'Edit Stock':'Add Stock'}</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div><label class="field-label">Product</label><select class="input" id="s_product" ${inv?'disabled':''} onchange="onStockProductChange()">
+          ${state.products.map(p=>`<option value="${p.id}" ${inv?.productId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+        </select></div>
+        <div><label class="field-label">Model</label><select class="input" id="s_model" ${inv?'disabled':''}></select></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label class="field-label">Total Stock</label><input class="input" type="number" id="s_total" value="${inv?.total??''}" placeholder="e.g. 50"></div>
+          <div><label class="field-label">Sold</label><input class="input" type="number" id="s_sold" value="${inv?.sold??0}"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-gold" style="flex:1;" onclick="saveStock('${invId||''}')">Save</button>
+      </div>
+    </div>
+  `);
+  onStockProductChange(inv?.model);
+}
+function onStockProductChange(presetModel){
+  const pid = document.getElementById('s_product').value;
+  const p = state.products.find(x=>x.id===pid);
+  document.getElementById('s_model').innerHTML = p.models.map(m=>`<option value="${esc(m.model)}" ${presetModel===m.model?'selected':''}>${esc(m.model)}</option>`).join('');
+}
+async function saveStock(invId){
+  const productId = document.getElementById('s_product').value;
+  const model = document.getElementById('s_model').value;
+  const total = Number(document.getElementById('s_total').value)||0;
+  const sold = Number(document.getElementById('s_sold').value)||0;
+  if(invId){
+    const inv = state.inventory.find(x=>x.id===invId);
+    inv.total=total; inv.sold=sold;
+  } else {
+    let inv = state.inventory.find(i=>i.productId===productId && i.model===model);
+    if(inv){ inv.total += total; }
+    else { state.inventory.push({id:uid('inv'), productId, model, total, sold}); }
+  }
+  await saveState(); closeModal(); renderPage();
+  toast('📦 Stock updated');
+}
+
+/* ============================= PRODUCTS ============================= */
+function renderProducts(){
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-size:13px;color:var(--silver-dim);">${state.products.length} products</div>
+      <button class="btn btn-gold" onclick="openProductModal()">+ New Product</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      ${state.products.map(p=>`
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div style="font-weight:700;font-size:16px;">${esc(p.name)}</div>
+              <div class="role-chip" style="margin-top:4px;">${esc(p.category)}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost btn-sm" onclick="openProductModal('${p.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+            </div>
+          </div>
+          <div class="divider" style="margin:12px 0;"></div>
+          <div class="scroll-x">
+          <table><thead><tr><th>Model</th><th>Cost</th><th>Selling</th><th>Profit</th></tr></thead>
+          <tbody>
+          ${p.models.map(m=>`<tr><td>${esc(m.model)}</td><td>${mvr(m.costPrice)}</td><td style="color:var(--gold-bright);font-weight:700;">${mvr(m.sellingPrice)}</td><td style="color:var(--green);font-weight:700;">${mvr(m.sellingPrice-m.costPrice)}</td></tr>`).join('')}
+          </tbody></table>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+let productModelsBuffer = [];
+function openProductModal(productId){
+  editingProductId = productId||null;
+  const p = productId ? state.products.find(x=>x.id===productId) : null;
+  productModelsBuffer = p ? JSON.parse(JSON.stringify(p.models)) : [{model:'', costPrice:'', sellingPrice:''}];
+  renderProductModal(p);
+}
+function renderProductModal(p){
+  openModal(`
+    <div style="padding:20px;">
+      <h3 class="logo-mark" style="margin:0 0 16px;font-size:18px;">${p?'Edit Product':'New Product'}</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div><label class="field-label">Product Name</label><input class="input" id="p_name" value="${esc(p?.name||'')}" placeholder="e.g. Veli"></div>
+        <div><label class="field-label">Category</label><input class="input" id="p_category" value="${esc(p?.category||'')}" placeholder="e.g. Men Collection"></div>
+        <div>
+          <label class="field-label">Models &amp; Pricing</label>
+          <div id="modelsList" style="display:flex;flex-direction:column;gap:8px;">${renderModelRows()}</div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="addModelRow()">+ Add model</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-gold" style="flex:1;" onclick="saveProduct()">${p?'Save Changes':'Create Product'}</button>
+      </div>
+    </div>
+  `);
+}
+function renderModelRows(){
+  return productModelsBuffer.map((m,i)=>`
+    <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:6px;align-items:center;">
+      <input class="input" placeholder="Model e.g. iPhone 17 Pro" value="${esc(m.model)}" oninput="productModelsBuffer[${i}].model=this.value">
+      <input class="input" type="number" placeholder="Cost" value="${m.costPrice}" oninput="productModelsBuffer[${i}].costPrice=Number(this.value)">
+      <input class="input" type="number" placeholder="Sell" value="${m.sellingPrice}" oninput="productModelsBuffer[${i}].sellingPrice=Number(this.value)">
+      <button class="btn btn-danger btn-sm" onclick="removeModelRow(${i})">✕</button>
+    </div>
+  `).join('');
+}
+function addModelRow(){ productModelsBuffer.push({model:'',costPrice:'',sellingPrice:''}); document.getElementById('modelsList').innerHTML = renderModelRows(); }
+function removeModelRow(i){ productModelsBuffer.splice(i,1); document.getElementById('modelsList').innerHTML = renderModelRows(); }
+async function saveProduct(){
+  const name = document.getElementById('p_name').value.trim();
+  const category = document.getElementById('p_category').value.trim();
+  const models = productModelsBuffer.filter(m=>m.model && m.model.trim());
+  if(!name || models.length===0){ toast('⚠️ Product name and at least one model are required'); return; }
+  if(editingProductId){
+    const p = state.products.find(x=>x.id===editingProductId);
+    p.name=name; p.category=category; p.models=models;
+    toast('✅ Product updated');
+  } else {
+    state.products.push({id:uid('pr'), name, category, models});
+    toast('✅ Product created');
+  }
+  await saveState(); closeModal(); renderPage();
+}
+async function deleteProduct(id){
+  if(!confirm('Delete this product? Existing orders referencing it will keep their data, but it will no longer be selectable.')) return;
+  state.products = state.products.filter(p=>p.id!==id);
+  state.inventory = state.inventory.filter(i=>i.productId!==id);
+  await saveState(); renderPage();
+}
+
+/* ============================= FINANCE ============================= */
+function renderFinance(){
+  const today = todayISO();
+  const now = new Date();
+  const thisMonthOrders = state.orders.filter(o=>{ const d=new Date(o.date+'T00:00:00'); return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth(); });
+  const salesToday = state.orders.filter(o=>o.date===today && (o.paymentStatus==='Cash Paid'||o.paymentStatus==='Paid Online')).reduce((a,o)=>a+Number(o.price),0);
+  const salesMonth = thisMonthOrders.filter(o=>(o.paymentStatus==='Cash Paid'||o.paymentStatus==='Paid Online')).reduce((a,o)=>a+Number(o.price),0);
+  const pendingPayments = state.orders.filter(o=>o.paymentStatus.includes('Pending')).reduce((a,o)=>a+Number(o.price),0);
+  const cashReceived = state.orders.filter(o=>o.paymentStatus==='Cash Paid').reduce((a,o)=>a+Number(o.price),0);
+  const expByCat = {};
+  state.expenses.forEach(e=> expByCat[e.category]=(expByCat[e.category]||0)+Number(e.amount));
+  const totalExpenses = state.expenses.reduce((a,e)=>a+Number(e.amount),0);
+  const cogs = state.orders.reduce((a,o)=>{ const p=state.products.find(x=>x.id===o.productId); const m=p?p.models.find(mm=>mm.model===o.model):null; return a + (m?m.costPrice:0); },0);
+  const totalRevenue = state.orders.filter(o=>(o.paymentStatus==='Cash Paid'||o.paymentStatus==='Paid Online')).reduce((a,o)=>a+Number(o.price),0);
+  const profit = totalRevenue - totalExpenses - cogs;
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;" id="finGrid">
+      ${statCard('Sales Today', mvr(salesToday), '💵')}
+      ${statCard('Sales This Month', mvr(salesMonth), '📈')}
+      ${statCard('Pending Payments', mvr(pendingPayments), '⏳')}
+      ${statCard('Cash Received', mvr(cashReceived), '💰')}
+    </div>
+    <style>@media(min-width:768px){#finGrid{grid-template-columns:repeat(4,1fr) !important;}}</style>
+
+    <div class="card" style="padding:18px;margin-bottom:14px;background:linear-gradient(135deg,rgba(201,162,39,.12),var(--panel));">
+      <div style="font-size:12px;color:var(--silver-dim);">Net Profit (Revenue − Expenses − Cost of Goods)</div>
+      <div class="gold-text" style="font-size:30px;font-weight:800;font-family:var(--font-mono);">${mvr(profit)}</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;">
+      <h3 class="logo-mark" style="font-size:16px;margin:0;">Expenses</h3>
+      ${(hasRole('Admin')||hasRole('Finance')) ? `<button class="btn btn-gold btn-sm" onclick="openExpenseModal()">+ Add Expense</button>` : ''}
+    </div>
+    <div class="card scroll-x">
+      <table>
+        <thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+          ${state.expenses.length===0? `<tr><td colspan="5" style="text-align:center;color:var(--silver-dim);">No expenses recorded</td></tr>` :
+          [...state.expenses].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`
+          <tr><td>${esc(e.title)}</td><td><span class="role-chip">${esc(e.category)}</span></td><td>${mvr(e.amount)}</td><td>${fmtDateShort(e.date)}</td>
+          <td>${(hasRole('Admin')||hasRole('Finance'))?`<a href="#" onclick="deleteExpense('${e.id}');return false;" style="color:#fca5a5;">Delete</a>`:''}</td></tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+function openExpenseModal(){
+  openModal(`
+    <div style="padding:20px;">
+      <h3 class="logo-mark" style="margin:0 0 16px;font-size:18px;">Add Expense</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div><label class="field-label">Title</label><input class="input" id="e_title" placeholder="e.g. Stock purchase — Veli batch"></div>
+        <div><label class="field-label">Category</label><select class="input" id="e_category">
+          <option>Stock Purchase</option><option>Delivery</option><option>Other</option>
+        </select></div>
+        <div><label class="field-label">Amount (MVR)</label><input class="input" type="number" id="e_amount" placeholder="0"></div>
+        <div><label class="field-label">Date</label><input class="input" type="date" id="e_date" value="${todayISO()}"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-gold" style="flex:1;" onclick="saveExpense()">Add Expense</button>
+      </div>
+    </div>
+  `);
+}
+async function saveExpense(){
+  const title = document.getElementById('e_title').value.trim();
+  const category = document.getElementById('e_category').value;
+  const amount = Number(document.getElementById('e_amount').value)||0;
+  const date = document.getElementById('e_date').value || todayISO();
+  if(!title || !amount){ toast('⚠️ Title and amount are required'); return; }
+  state.expenses.push({id:uid('ex'), title, category, amount, date});
+  await saveState(); closeModal(); renderPage();
+  toast('✅ Expense recorded');
+}
+async function deleteExpense(id){
+  state.expenses = state.expenses.filter(e=>e.id!==id);
+  await saveState(); renderPage();
+}
+
+/* ============================= CUSTOMERS ============================= */
+function renderCustomers(){
+  if(selectedCustomerId) return renderCustomerDetail(selectedCustomerId);
+  const enriched = state.customers.map(c=>{
+    const orders = state.orders.filter(o=>o.customerId===c.id);
+    const totalSpent = orders.filter(o=>o.paymentStatus.includes('Paid')).reduce((a,o)=>a+Number(o.price),0);
+    return {...c, orderCount:orders.length, totalSpent};
+  }).sort((a,b)=>b.totalSpent-a.totalSpent);
+  return `
+    <div style="font-size:13px;color:var(--silver-dim);margin-bottom:14px;">${enriched.length} customers</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${enriched.length===0? emptyState('👤','No customers yet','Customers are added automatically when you create an order.') :
+      enriched.map(c=>`
+        <a href="#" onclick="selectedCustomerId='${c.id}';renderPage();return false;" class="card" style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;font-size:15px;">${esc(c.name)}</div>
+            <div style="font-size:12px;color:var(--silver-dim);">${esc(c.phone)} · ${c.orderCount} order${c.orderCount!==1?'s':''}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;color:var(--gold-bright);font-family:var(--font-mono);">${mvr(c.totalSpent)}</div>
+            <div style="font-size:11px;color:var(--silver-dim);">total spent</div>
+          </div>
+        </a>
+      `).join('')}
+    </div>
+  `;
+}
+function renderCustomerDetail(id){
+  const c = state.customers.find(x=>x.id===id);
+  const orders = state.orders.filter(o=>o.customerId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const totalSpent = orders.filter(o=>o.paymentStatus.includes('Paid')).reduce((a,o)=>a+Number(o.price),0);
+  const items = [...new Set(orders.map(o=>o.productName))];
+  return `
+    <button onclick="selectedCustomerId=null;renderPage();" class="btn btn-ghost btn-sm" style="margin-bottom:14px;">&larr; All customers</button>
+    <div class="card" style="padding:18px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="staff-avatar" style="width:52px;height:52px;">${esc(c.name[0])}</div>
+        <div>
+          <div style="font-weight:800;font-size:18px;">${esc(c.name)}</div>
+          <div style="font-size:13px;color:var(--silver-dim);">${esc(c.phone)}</div>
+        </div>
+      </div>
+      <div class="divider" style="margin:14px 0;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;">
+        <div><div style="font-weight:800;font-size:17px;font-family:var(--font-mono);">${orders.length}</div><div style="font-size:11px;color:var(--silver-dim);">Orders</div></div>
+        <div><div style="font-weight:800;font-size:17px;color:var(--gold-bright);font-family:var(--font-mono);">${mvr(totalSpent)}</div><div style="font-size:11px;color:var(--silver-dim);">Total Spent</div></div>
+        <div><div style="font-weight:800;font-size:17px;font-family:var(--font-mono);">${items.length}</div><div style="font-size:11px;color:var(--silver-dim);">Products</div></div>
+      </div>
+      <div style="margin-top:12px;font-size:12.5px;color:var(--silver-dim);">📍 ${esc(c.address||'No address on file')}</div>
+      <div style="margin-top:6px;font-size:12.5px;">Bought: ${items.map(i=>`<span class="role-chip" style="margin-right:4px;">${esc(i)}</span>`).join('')}</div>
+    </div>
+    <h3 class="logo-mark" style="font-size:15px;margin:0 0 10px;">Order History</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${orders.map(o=>`
+        <div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="kbd-mono" style="font-size:11px;color:var(--gold-bright);">#${esc(o.orderNo)}</div>
+            <div style="font-size:13px;font-weight:600;">${esc(o.productName)} ${esc(o.model)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;font-size:13px;">${mvr(o.price)}</div>
+            <span class="badge ${STATUS_BADGE[o.deliveryStatus]}" style="font-size:10px;">${STATUS_DOT[o.deliveryStatus]} ${o.deliveryStatus}</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ============================= STAFF ============================= */
+function renderStaff(){
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="font-size:13px;color:var(--silver-dim);">${state.staff.length} team members</div>
+      <button class="btn btn-gold" onclick="openStaffModal()">+ Add Staff</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${state.staff.map(s=>`
+        <div class="card" style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="staff-avatar">${esc(s.name[0])}</div>
+            <div>
+              <div style="font-weight:700;font-size:15px;">${esc(s.name)}</div>
+              <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;">${s.roles.map(r=>`<span class="role-chip">${r}</span>`).join('')}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="openStaffModal('${s.id}')">Edit</button>
+            ${state.staff.length>1 ? `<button class="btn btn-danger btn-sm" onclick="deleteStaff('${s.id}')">🗑</button>`:''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+function openStaffModal(staffId){
+  editingStaffId = staffId||null;
+  const s = staffId ? state.staff.find(x=>x.id===staffId) : null;
+  openModal(`
+    <div style="padding:20px;">
+      <h3 class="logo-mark" style="margin:0 0 16px;font-size:18px;">${s?'Edit Staff':'Add Staff'}</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div><label class="field-label">Name</label><input class="input" id="st_name" value="${esc(s?.name||'')}" placeholder="e.g. Ahmed"></div>
+        <div><label class="field-label">4-digit PIN</label><input class="input" id="st_pin" maxlength="4" inputmode="numeric" value="${esc(s?.pin||'1234')}" placeholder="1234"></div>
+        <div>
+          <label class="field-label">Roles (can assign multiple)</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            ${ALL_ROLES.map(r=>`
+              <label style="display:flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:12.5px;">
+                <input type="checkbox" value="${r}" ${s?.roles?.includes(r)?'checked':''} class="staffRoleChk"> ${r}
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-gold" style="flex:1;" onclick="saveStaff('${staffId||''}')">${s?'Save Changes':'Add Staff'}</button>
+      </div>
+    </div>
+  `);
+}
+async function saveStaff(staffId){
+  const name = document.getElementById('st_name').value.trim();
+  const pin = document.getElementById('st_pin').value.trim();
+  const roles = [...document.querySelectorAll('.staffRoleChk:checked')].map(c=>c.value);
+  if(!name || pin.length!==4 || !/^\d{4}$/.test(pin)){ toast('⚠️ Name and a 4-digit PIN are required'); return; }
+  if(roles.length===0){ toast('⚠️ Select at least one role'); return; }
+  if(staffId){
+    const s = state.staff.find(x=>x.id===staffId);
+    s.name=name; s.pin=pin; s.roles=roles;
+    toast('✅ Staff updated');
+  } else {
+    state.staff.push({id:uid('st'), name, pin, roles});
+    toast('✅ Staff added');
+  }
+  await saveState(); closeModal(); renderPage();
+}
+async function deleteStaff(id){
+  if(!confirm('Remove this staff member?')) return;
+  state.staff = state.staff.filter(s=>s.id!==id);
+  await saveState(); renderPage();
+}
+
+/* ============================= REPORTS ============================= */
+function renderReports(){
+  const now = new Date();
+  const monthOrders = state.orders.filter(o=>{ const d=new Date(o.date+'T00:00:00'); return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth(); });
+  const revenue = monthOrders.filter(o=>o.paymentStatus.includes('Paid')).reduce((a,o)=>a+Number(o.price),0);
+  const cogs = monthOrders.reduce((a,o)=>{ const p=state.products.find(x=>x.id===o.productId); const m=p?p.models.find(mm=>mm.model===o.model):null; return a+(m?m.costPrice:0); },0);
+  const profit = revenue - cogs;
+  const counts = {};
+  state.orders.forEach(o=> counts[o.productName]=(counts[o.productName]||0)+1);
+  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const completed = state.orders.filter(o=>o.deliveryStatus==='Completed'||o.deliveryStatus==='Delivered').length;
+  const failed = state.orders.filter(o=>o.deliveryStatus==='Failed').length;
+  const rate = state.orders.length ? Math.round((completed/state.orders.length)*100) : 0;
+  const failRate = state.orders.length ? Math.round((failed/state.orders.length)*100) : 0;
+  return `
+    <div class="card" style="padding:18px;margin-bottom:14px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:12px;">📊 ${now.toLocaleDateString('en-GB',{month:'long',year:'numeric'})} Sales Report</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;">
+        <div><div style="font-weight:800;font-size:18px;font-family:var(--font-mono);">${monthOrders.length}</div><div style="font-size:11px;color:var(--silver-dim);">Total Orders</div></div>
+        <div><div style="font-weight:800;font-size:18px;font-family:var(--font-mono);color:var(--gold-bright);">${mvr(revenue)}</div><div style="font-size:11px;color:var(--silver-dim);">Revenue</div></div>
+        <div><div style="font-weight:800;font-size:18px;font-family:var(--font-mono);color:var(--green);">${mvr(profit)}</div><div style="font-size:11px;color:var(--silver-dim);">Profit</div></div>
+      </div>
+    </div>
+    <div class="card" style="padding:18px;margin-bottom:14px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:12px;">🏆 Product Report — Top Selling</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${top.length===0 ? `<div style="color:var(--silver-dim);font-size:13px;">No sales yet</div>` : top.map(([name,c],i)=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13.5px;"><b style="color:var(--gold-bright);">${i+1}.</b> ${esc(name)}</span>
+            <span class="role-chip">${c} sold</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="card" style="padding:18px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:12px;">🛵 Delivery Report</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Completed</span><b style="color:var(--green);">${rate}%</b></div>
+      <div class="progress-track" style="margin-bottom:12px;"><div class="progress-fill" style="width:${rate}%;background:linear-gradient(90deg,#10b981,#34d399);"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;"><span>Failed / Cancelled</span><b style="color:#fca5a5;">${failRate}%</b></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${failRate}%;background:linear-gradient(90deg,#ef4444,#f87171);"></div></div>
+    </div>
+  `;
+}
+
+/* ============================= NOTIFICATIONS ============================= */
+function addNotification(type, text){
+  state.notifications.unshift({id:uid('nt'), type, text, date:todayISO(), read:false});
+  if(state.notifications.length>60) state.notifications.length=60;
+}
+function updateNotifDot(){
+  const unread = state.notifications.filter(n=>!n.read).length;
+  const dot = document.getElementById('notifDot');
+  if(!dot) return;
+  if(unread>0){ dot.style.display='flex'; dot.textContent = unread>9?'9+':unread; }
+  else dot.style.display='none';
+}
+function openNotifPanel(){
+  openModal(`
+    <div style="padding:20px;">
+      <h3 class="logo-mark" style="margin:0 0 16px;font-size:18px;">🔔 Notifications</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;">
+        ${state.notifications.length===0 ? emptyState('🔔','All quiet','New orders and stock alerts will show up here.') :
+        state.notifications.map(n=>`
+          <div class="card-2" style="padding:12px 14px;${n.read?'opacity:.6;':''}">
+            <div style="font-size:13px;font-weight:600;">${n.type==='stock'?'⚠️':'🔔'} ${esc(n.text)}</div>
+            <div style="font-size:11px;color:var(--silver-dim);margin-top:4px;">${fmtDateShort(n.date)}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">Close</button>
+        ${state.notifications.some(n=>!n.read) ? `<button class="btn btn-gold" style="flex:1;" onclick="markAllRead()">Mark all read</button>`:''}
+      </div>
+    </div>
+  `);
+}
+async function markAllRead(){
+  state.notifications.forEach(n=>n.read=true);
+  await saveState(); closeModal(); updateNotifDot();
+}
+
+/* ---------- Boot ---------- */
+init();
+</script>
+</body>
+</html>
