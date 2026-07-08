@@ -295,7 +295,7 @@ async function init(){
   await loadState();
   renderLogin();
   setInterval(async ()=>{
-    if(!document.getElementById('app') || document.getElementById('app').style.display==='none') return;
+    if(!session.staffId) return; // not logged in yet — nothing to refresh
     if(document.getElementById('modalRoot').innerHTML.trim()!=='') return; // don't yank data while editing
     await forceReloadFromCloud();
     renderPage();
@@ -590,7 +590,8 @@ function orderCard(o){
       <div><div style="color:var(--silver-dim);font-size:10.5px;">Model</div><div style="font-weight:600;">${esc(o.model)}</div></div>
       <div><div style="color:var(--silver-dim);font-size:10.5px;">Price</div><div style="font-weight:700;color:var(--gold-bright);">${mvr(o.price)}</div></div>
       <div><div style="color:var(--silver-dim);font-size:10.5px;">Assigned</div><div style="font-weight:600;">${esc(staffName)}</div></div>
-      <div><div style="color:var(--silver-dim);font-size:10.5px;">Date</div><div style="font-weight:600;">${fmtDateShort(o.date)}</div></div>
+      <div><div style="color:var(--silver-dim);font-size:10.5px;">Order Date</div><div style="font-weight:600;">${fmtDateShort(o.date)}</div></div>
+      <div><div style="color:var(--silver-dim);font-size:10.5px;">Delivery Date</div><div style="font-weight:600;">${fmtDateShort(o.deliveryDate||o.date)}</div></div>
     </div>
     ${canEdit ? `
     <div style="display:flex;gap:8px;margin-top:12px;">
@@ -622,6 +623,10 @@ function openOrderModal(orderId){
         <div><label class="field-label">Customer Name</label><input class="input" id="f_customerName" value="${esc(o?.customerName||'')}" placeholder="e.g. Mohamed Yaish"></div>
         <div><label class="field-label">Phone</label><input class="input" id="f_phone" value="${esc(o?.phone||'')}" placeholder="7XXXXXX"></div>
         <div><label class="field-label">Delivery Address</label><input class="input" id="f_address" value="${esc(o?.address||'')}" placeholder="e.g. Hiya, Flat 13"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label class="field-label">Order Date (issued)</label><input class="input" type="date" id="f_orderDate" value="${o?.date||todayISO()}"></div>
+          <div><label class="field-label">Delivery Date (issued)</label><input class="input" type="date" id="f_deliveryDate" value="${o?.deliveryDate||o?.date||todayISO()}"></div>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div><label class="field-label">Product</label><select class="input" id="f_product" onchange="onOrderProductChange()">
             ${state.products.map(p=>`<option value="${p.id}" ${o?.productId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
@@ -672,6 +677,8 @@ async function saveOrder(){
   const paymentStatus = document.getElementById('f_payment').value;
   const assignedTo = document.getElementById('f_assigned').value;
   const notes = document.getElementById('f_notes').value.trim();
+  const orderDate = document.getElementById('f_orderDate').value || todayISO();
+  const deliveryDate = document.getElementById('f_deliveryDate').value || orderDate;
   if(!customerName || !phone){ toast('⚠️ Name and phone are required'); return; }
   const product = state.products.find(p=>p.id===productId);
 
@@ -682,16 +689,21 @@ async function saveOrder(){
 
   if(editingOrderId){
     const o = state.orders.find(x=>x.id===editingOrderId);
+    if(o.productId!==productId || o.model!==model){
+      adjustInventory(o.productId, o.model, -1); // give back old stock
+      adjustInventory(productId, model, 1);      // take new stock
+    }
     o.customerId = customer.id; o.customerName=customerName; o.phone=phone; o.address=address;
     o.productId=productId; o.productName=product.name; o.model=model; o.price=price;
     o.paymentStatus=paymentStatus; o.assignedTo=assignedTo; o.notes=notes;
+    o.date=orderDate; o.deliveryDate=deliveryDate;
     toast('✅ Order updated');
   } else {
     const orderNo = nextOrderNo();
     state.settings.nextOrderSeq++;
     const order = {id:uid('or'), orderNo, customerId:customer.id, customerName, phone, address,
       productId, productName:product.name, model, price, paymentStatus, deliveryStatus:'New Order',
-      assignedTo, date:todayISO(), notes};
+      assignedTo, date:orderDate, deliveryDate, notes};
     state.orders.push(order);
     adjustInventory(productId, model, 1);
     addNotification('order', `New Order Received — ${orderNo} (${customerName}, ${product.name} ${model})`);
@@ -713,7 +725,9 @@ function adjustInventory(productId, model, delta){
   }
 }
 async function deleteOrder(id){
-  if(!confirm('Delete this order permanently?')) return;
+  if(!confirm('Delete this order permanently? Its stock will be returned to inventory.')) return;
+  const o = state.orders.find(x=>x.id===id);
+  if(o) adjustInventory(o.productId, o.model, -1);
   state.orders = state.orders.filter(o=>o.id!==id);
   await saveState(); closeModal(); renderPage();
 }
@@ -755,8 +769,8 @@ async function setOrderPayment(orderId, status){
 /* ============================= DELIVERIES ============================= */
 function renderDeliveries(){
   const today = todayISO();
-  const todays = state.orders.filter(o=>o.date===today);
-  const history = [...state.orders].filter(o=>o.date!==today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
+  const todays = state.orders.filter(o=>(o.deliveryDate||o.date)===today);
+  const history = [...state.orders].filter(o=>(o.deliveryDate||o.date)!==today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30);
   const failed = state.orders.filter(o=>o.deliveryStatus==='Failed');
   const cashCollected = state.orders.filter(o=>o.paymentStatus==='Cash Paid' && o.date===today).reduce((a,o)=>a+Number(o.price),0);
   return `
@@ -782,9 +796,9 @@ function renderDeliveries(){
     <h3 class="logo-mark" style="font-size:16px;margin:24px 0 10px;">Delivery History</h3>
     <div class="card scroll-x">
       <table>
-        <thead><tr><th>Order</th><th>Customer</th><th>Address</th><th>Assigned</th><th>Status</th><th>Date</th></tr></thead>
+        <thead><tr><th>Order</th><th>Customer</th><th>Address</th><th>Assigned</th><th>Status</th><th>Order Date</th><th>Delivery Date</th></tr></thead>
         <tbody>
-          ${history.length===0? `<tr><td colspan="6" style="text-align:center;color:var(--silver-dim);">No past deliveries yet</td></tr>` :
+          ${history.length===0? `<tr><td colspan="7" style="text-align:center;color:var(--silver-dim);">No past deliveries yet</td></tr>` :
           history.map(o=>`<tr>
             <td class="kbd-mono" style="color:var(--gold-bright);">#${esc(o.orderNo)}</td>
             <td>${esc(o.customerName)}</td>
@@ -792,6 +806,7 @@ function renderDeliveries(){
             <td>${esc((state.staff.find(s=>s.id===o.assignedTo)||{}).name||'-')}</td>
             <td><span class="badge ${STATUS_BADGE[o.deliveryStatus]}">${STATUS_DOT[o.deliveryStatus]} ${o.deliveryStatus}</span></td>
             <td>${fmtDateShort(o.date)}</td>
+            <td>${fmtDateShort(o.deliveryDate||o.date)}</td>
           </tr>`).join('')}
         </tbody>
       </table>
@@ -812,7 +827,7 @@ function deliveryCard(o, idx){
         <div class="kbd-mono" style="font-size:11px;color:var(--silver-dim);">#${String(idx).padStart(3,'0')} · ${esc(o.orderNo)}</div>
         <div style="font-weight:700;font-size:15px;margin-top:2px;">${esc(o.customerName)}</div>
         <div style="font-size:12.5px;color:var(--silver-dim);margin-top:2px;">📍 ${esc(o.address||'No address')}</div>
-        <div style="font-size:12px;color:var(--silver-dim);margin-top:2px;">Assigned: <b style="color:var(--silver-bright);">${esc(staffName)}</b></div>
+        <div style="font-size:12px;color:var(--silver-dim);margin-top:2px;">Assigned: <b style="color:var(--silver-bright);">${esc(staffName)}</b> · Delivery date: <b style="color:var(--silver-bright);">${fmtDateShort(o.deliveryDate||o.date)}</b></div>
       </div>
       <span class="badge ${STATUS_BADGE[o.deliveryStatus]}">${STATUS_DOT[o.deliveryStatus]} ${o.deliveryStatus}</span>
     </div>
@@ -850,7 +865,7 @@ function renderInventory(){
           <div style="display:flex;flex-direction:column;gap:14px;">
             ${g.items.map(inv=>{
               const remaining = inv.total-inv.sold;
-              const pct = inv.total ? Math.round((inv.sold/inv.total)*100) : 0;
+              const pct = inv.total ? Math.min(100, Math.round((inv.sold/inv.total)*100)) : 0;
               const low = remaining<=3;
               return `
               <div>
