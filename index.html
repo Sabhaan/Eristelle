@@ -239,11 +239,40 @@ function canSee(pageId){
 }
 
 /* ---------- Storage ---------- */
-async function loadState(){
+let storageWarningShown = false;
+async function readStoredState(){
   try{
-    const res = await window.storage.get(STORAGE_KEY, true);
-    if(res && res.value){ state = JSON.parse(res.value); return; }
-  }catch(e){ /* not found yet */ }
+    if(window.storage && typeof window.storage.get==='function'){
+      const res = await window.storage.get(STORAGE_KEY, true);
+      const raw = res && (res.value ?? res);
+      if(typeof raw === 'string') return JSON.parse(raw);
+      if(raw) return raw;
+    }
+  }catch(e){}
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+async function writeStoredState(value){
+  const payload = typeof value === 'string' ? value : JSON.stringify(value);
+  try{
+    if(window.storage && typeof window.storage.set==='function'){
+      await window.storage.set(STORAGE_KEY, payload, true);
+      return true;
+    }
+  }catch(e){}
+  try{
+    localStorage.setItem(STORAGE_KEY, payload);
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+async function loadState(){
+  const stored = await readStoredState();
+  if(stored){ state = stored; return; }
   state = seedState();
   await saveState();
 }
@@ -252,17 +281,18 @@ function saveState(){
   return new Promise((resolve)=>{
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async ()=>{
-      try{ await window.storage.set(STORAGE_KEY, JSON.stringify(state), true); }
-      catch(e){ console.error('save failed', e); toast('⚠️ Could not save — check connection'); }
+      const ok = await writeStoredState(state);
+      if(!ok && !storageWarningShown){
+        storageWarningShown = true;
+        console.warn('Storage unavailable; using in-memory state for this session');
+      }
       resolve();
     }, 150);
   });
 }
 async function forceReloadFromCloud(){
-  try{
-    const res = await window.storage.get(STORAGE_KEY, true);
-    if(res && res.value) state = JSON.parse(res.value);
-  }catch(e){}
+  const stored = await readStoredState();
+  if(stored) state = stored;
 }
 
 /* ---------- Seed Data ---------- */
@@ -1351,14 +1381,23 @@ function updateNotifDot(){
   if(unread>0){ dot.style.display='flex'; dot.textContent = unread>9?'9+':unread; }
   else dot.style.display='none';
 }
-function openNotifPanel(){
+async function openNotifPanel(){
+  const unread = state.notifications.filter(n=>!n.read);
+  if(unread.length){
+    unread.forEach(n=>n.read=true);
+    await saveState();
+    updateNotifDot();
+  }
   openModal(`
     <div style="padding:20px;">
-      <h3 class="logo-mark" style="margin:0 0 16px;font-size:18px;">🔔 Notifications</h3>
-      <div style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+        <h3 class="logo-mark" style="margin:0;font-size:18px;">🔔 Notifications</h3>
+        <span class="role-chip">${state.notifications.length} total</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;padding-right:2px;">
         ${state.notifications.length===0 ? emptyState('🔔','All quiet','New orders and stock alerts will show up here.') :
         state.notifications.map(n=>`
-          <div class="card-2" style="padding:12px 14px;${n.read?'opacity:.6;':''}">
+          <div class="card-2" style="padding:12px 14px;${n.read?'opacity:.65;':''};border-left:${n.read?'4px solid var(--line)':'4px solid var(--gold)'};">
             <div style="font-size:13px;font-weight:600;">${n.type==='stock'?'⚠️':'🔔'} ${esc(n.text)}</div>
             <div style="font-size:11px;color:var(--silver-dim);margin-top:4px;">${fmtDateShort(n.date)}</div>
           </div>
