@@ -104,6 +104,14 @@
   @media(min-width:768px){.mobile-hide{display:block;}}
   .desktop-hide{display:block;}
   @media(min-width:768px){.desktop-hide{display:none;}}
+  .mobile-nav-toggle{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--silver-bright);}
+  .mobile-nav-backdrop{position:fixed;inset:0;background:rgba(4,4,6,.62);backdrop-filter:blur(3px);z-index:55;opacity:0;visibility:hidden;transition:all .22s ease;}
+  .mobile-nav-backdrop.open{opacity:1;visibility:visible;}
+  .mobile-nav-drawer{position:fixed;top:0;left:0;bottom:0;width:min(82vw,320px);background:var(--panel);border-right:1px solid var(--line);padding:18px 14px;z-index:56;transform:translateX(-100%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:16px 0 40px rgba(0,0,0,.4);}
+  .mobile-nav-drawer.open{transform:translateX(0);}
+  .mobile-nav-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .mobile-nav-close{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--silver-bright);}
+  @media(min-width:768px){.mobile-nav-toggle,.mobile-nav-backdrop,.mobile-nav-drawer{display:none !important;}}
   @media (orientation:landscape) and (max-width:900px){
     .tab-bar{padding-bottom:2px;}
     .tab-link span{display:none;}
@@ -140,6 +148,7 @@
       <!-- Top bar -->
       <header class="card-2" style="border-radius:0;border-top:none;border-left:none;border-right:none;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;backdrop-filter:blur(6px);">
         <div style="display:flex;align-items:center;gap:10px;" class="desktop-hide">
+          <button id="mobileNavToggle" class="mobile-nav-toggle" onclick="toggleMobileNav()" aria-label="Open navigation">☰</button>
           <div class="logo-mark chrome-text" style="font-size:22px;">ER</div>
         </div>
         <h1 id="pageTitle" class="logo-mark" style="font-size:19px;margin:0;color:var(--silver-bright);"></h1>
@@ -157,6 +166,21 @@
   <!-- Mobile bottom tab bar -->
   <nav id="tabBar" class="tab-bar desktop-hide card-2" style="position:fixed;bottom:0;left:0;right:0;border-radius:0;border-bottom:none;border-left:none;border-right:none;display:flex;padding:8px 4px;z-index:40;"></nav>
 </div>
+
+<div id="mobileNavBackdrop" class="mobile-nav-backdrop desktop-hide" onclick="closeMobileNav()"></div>
+<aside id="mobileNavDrawer" class="mobile-nav-drawer desktop-hide">
+  <div class="mobile-nav-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="logo-mark chrome-text" style="font-size:24px;">ER</div>
+      <div style="font-size:11px;letter-spacing:.2em;color:var(--silver-dim);font-weight:700;">ERISTELLE</div>
+    </div>
+    <button class="mobile-nav-close" onclick="closeMobileNav()" aria-label="Close navigation">✕</button>
+  </div>
+  <nav id="mobileNav" style="display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1;"></nav>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);">
+    <div id="mobileNavFooter"></div>
+  </div>
+</aside>
 
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
@@ -381,12 +405,15 @@ function logout(){
 
 /* ---------- Shell (nav) ---------- */
 function renderShellChrome(){
-  const nav = document.getElementById('sidebarNav');
-  nav.innerHTML = PAGES.filter(p=>canSee(p.id)).map(p=>`
+  const pageLinks = PAGES.filter(p=>canSee(p.id)).map(p=>`
     <a href="#" onclick="goPage('${p.id}');return false;" class="sidebar-link ${currentPage===p.id?'active':''}" data-page="${p.id}">
       <span>${p.icon}</span><span>${p.label}</span>
     </a>
   `).join('');
+  const nav = document.getElementById('sidebarNav');
+  const mobileNav = document.getElementById('mobileNav');
+  if(nav) nav.innerHTML = pageLinks;
+  if(mobileNav) mobileNav.innerHTML = pageLinks;
   const tabs = ['dashboard','orders','deliveries','inventory','finance'].filter(id=>canSee(id));
   const tabBar = document.getElementById('tabBar');
   tabBar.innerHTML = PAGES.filter(p=>tabs.includes(p.id)).slice(0,5).map(p=>`
@@ -403,7 +430,9 @@ function renderShellChrome(){
       <div class="staff-avatar" style="width:28px;height:28px;font-size:12px;">${esc(s.name[0])}</div>
       <span style="font-size:13px;font-weight:600;" class="mobile-hide">${esc(s.name)}</span>
     </div>`;
-  document.getElementById('sidebarFooter').innerHTML = `
+  const sidebarFooter = document.getElementById('sidebarFooter');
+  const mobileNavFooter = document.getElementById('mobileNavFooter');
+  const footerMarkup = `
     <div style="display:flex;align-items:center;gap:10px;padding:8px;">
       <div class="staff-avatar">${esc(s.name[0])}</div>
       <div style="flex:1;min-width:0;">
@@ -413,11 +442,28 @@ function renderShellChrome(){
     </div>
     <button onclick="logout()" class="btn btn-ghost btn-sm" style="width:100%;margin-top:10px;">Sign out</button>
   `;
+  if(sidebarFooter) sidebarFooter.innerHTML = footerMarkup;
+  if(mobileNavFooter) mobileNavFooter.innerHTML = footerMarkup;
+}
+function toggleMobileNav(){
+  const drawer = document.getElementById('mobileNavDrawer');
+  const backdrop = document.getElementById('mobileNavBackdrop');
+  if(!drawer || !backdrop) return;
+  const open = drawer.classList.contains('open');
+  drawer.classList.toggle('open', !open);
+  backdrop.classList.toggle('open', !open);
+}
+function closeMobileNav(){
+  const drawer = document.getElementById('mobileNavDrawer');
+  const backdrop = document.getElementById('mobileNavBackdrop');
+  if(drawer) drawer.classList.remove('open');
+  if(backdrop) backdrop.classList.remove('open');
 }
 function goPage(id){
-  if(id==='more'){ renderMoreSheet(); return; }
+  if(id==='more'){ closeMobileNav(); renderMoreSheet(); return; }
   currentPage = id;
   document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active', el.dataset.page===id));
+  closeMobileNav();
   renderPage();
 }
 function renderMoreSheet(){
@@ -1329,6 +1375,11 @@ async function markAllRead(){
   state.notifications.forEach(n=>n.read=true);
   await saveState(); closeModal(); updateNotifDot();
 }
+
+window.addEventListener('resize', ()=>{
+  if(window.innerWidth >= 768) closeMobileNav();
+});
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeMobileNav(); });
 
 /* ---------- Boot ---------- */
 init();
