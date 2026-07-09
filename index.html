@@ -100,7 +100,7 @@
   .desktop-grid{display:flex;flex-direction:column;min-height:100vh;}
   #pageContent{padding:14px 14px 96px;max-width:1400px;margin:0 auto;width:100%;min-width:0;display:flex;flex-direction:column;gap:14px;}
   .mobile-hide{display:none;}
-  .desktop-hide{display:block;}
+  .desktop-hide{display:flex;}
   .mobile-nav-toggle{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);color:var(--silver-bright);flex-shrink:0;}
   .mobile-nav-backdrop{position:fixed;inset:0;background:rgba(4,4,6,.74);backdrop-filter:blur(3px);z-index:55;opacity:0;visibility:hidden;pointer-events:none;transition:all .22s ease;}
   .mobile-nav-backdrop.open{opacity:1;visibility:visible;pointer-events:auto;}
@@ -123,6 +123,7 @@
   }
   @media(min-width:768px){
     .mobile-hide{display:block;}
+    aside.mobile-hide{display:flex;flex-direction:column;}
     .desktop-hide{display:none;}
     .mobile-nav-toggle,.mobile-nav-backdrop,.mobile-nav-drawer{display:none !important;}
     .desktop-grid{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;}
@@ -151,7 +152,7 @@
 <div id="app">
   <div class="desktop-grid">
     <!-- Sidebar (desktop) -->
-    <aside class="mobile-hide card-2" style="border-radius:0;border-right:1px solid var(--line);border-top:none;border-bottom:none;border-left:none;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;">
+    <aside class="mobile-hide card-2" style="border-radius:0;border-right:1px solid var(--line);border-top:none;border-bottom:none;border-left:none;padding:20px 14px;position:sticky;top:0;height:100vh;">
       <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 20px;">
         <div class="logo-mark chrome-text" style="font-size:26px;">ER</div>
         <div style="font-size:12px;letter-spacing:.2em;color:var(--silver-dim);font-weight:700;">ERISTELLE</div>
@@ -163,7 +164,7 @@
     <div style="min-width:0;">
       <!-- Top bar -->
       <header class="card-2" style="border-radius:0;border-top:none;border-left:none;border-right:none;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;backdrop-filter:blur(6px);">
-        <div style="display:flex;align-items:center;gap:10px;" class="desktop-hide">
+        <div style="align-items:center;gap:10px;" class="desktop-hide">
           <button id="mobileNavToggle" class="mobile-nav-toggle" onclick="toggleMobileNav()" aria-label="Open navigation">☰</button>
           <div class="logo-mark chrome-text" style="font-size:22px;">ER</div>
         </div>
@@ -180,7 +181,7 @@
   </div>
 
   <!-- Mobile bottom tab bar -->
-  <nav id="tabBar" class="tab-bar desktop-hide card-2" style="position:fixed;bottom:0;left:0;right:0;border-radius:0;border-bottom:none;border-left:none;border-right:none;display:flex;padding:8px 4px;z-index:40;"></nav>
+  <nav id="tabBar" class="tab-bar desktop-hide card-2" style="position:fixed;bottom:0;left:0;right:0;border-radius:0;border-bottom:none;border-left:none;border-right:none;padding:8px 4px;z-index:40;"></nav>
 </div>
 
 <div id="mobileNavBackdrop" class="mobile-nav-backdrop desktop-hide" onclick="closeMobileNav()"></div>
